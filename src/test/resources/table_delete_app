@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS b_user_{appId}
+DROP TABLE IF EXISTS b_user_property_{appId}
+DROP TABLE IF EXISTS b_device_{appId}
+DROP TABLE IF EXISTS kudu_b_user_event_all_{appId}
+DROP TABLE IF EXISTS hdfs_b_user_event_all_{appId}
+DROP VIEW IF EXISTS b_user_event_all_{appId}
+DROP TABLE IF EXISTS t_user_join_{appId}
+DROP TABLE IF EXISTS t_user_active_{appId}
+DROP TABLE IF EXISTS t_user_duration_{appId}
+DROP TABLE IF EXISTS t_user_detail_sum_{appId}
+DROP TABLE IF EXISTS t_user_detail_{appId}

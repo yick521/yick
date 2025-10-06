@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="sbt: org.roaringbitmap:shims:0.9.25:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/m2/repo/org/roaringbitmap/shims/0.9.25/shims-0.9.25.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/org.roaringbitmap/shims/srcs/shims-0.9.25-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

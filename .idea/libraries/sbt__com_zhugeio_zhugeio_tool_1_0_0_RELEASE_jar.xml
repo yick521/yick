@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="sbt: com.zhugeio:zhugeio-tool:1.0.0-RELEASE:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/com.zhugeio/zhugeio-tool/jars/zhugeio-tool-1.0.0-RELEASE.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

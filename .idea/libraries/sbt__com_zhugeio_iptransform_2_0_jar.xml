@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="sbt: com.zhugeio:iptransform:2.0:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/com.zhugeio/iptransform/jars/iptransform-2.0.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

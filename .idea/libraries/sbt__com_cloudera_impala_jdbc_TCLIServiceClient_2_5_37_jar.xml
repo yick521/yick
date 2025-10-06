@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="sbt: com.cloudera.impala.jdbc:TCLIServiceClient:2.5.37:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/com.cloudera.impala.jdbc/TCLIServiceClient/jars/TCLIServiceClient-2.5.37.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

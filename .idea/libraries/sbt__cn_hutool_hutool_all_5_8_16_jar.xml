@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="sbt: cn.hutool:hutool-all:5.8.16:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/m2/repo/cn/hutool/hutool-all/5.8.16/hutool-all-5.8.16.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/cn.hutool/hutool-all/srcs/hutool-all-5.8.16-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

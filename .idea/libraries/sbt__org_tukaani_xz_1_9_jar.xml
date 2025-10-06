@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="sbt: org.tukaani:xz:1.9:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/m2/repo/org/tukaani/xz/1.9/xz-1.9.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/org.tukaani/xz/srcs/xz-1.9-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -1,0 +1,129 @@
+##安装前置条件
+
+###新建consumer-dwkudu.properties
+zookeeper.connect=localhost:2181
+group.id=etl-dw-kudu
+
+bin/kafka-topics.sh --zookeeper localhost:2181 --delete --topic pay_zg_total_random;
+bin/kafka-topics.sh --zookeeper localhost:2181 --create --topic pay_zg_total_random --partitions=2 --replication-factor 1;
+bin/kafka-run-class.sh kafka.tools.UpdateOffsetsInZK latest consumer-dwkudu.properties pay_zg_total_random;
+
+###初始化IP文件
+hdfs dfs -mkdir /ipFileDir
+hdfs dfs -put mydata4vipday1_20180428.datx /ipFileDir/
+
+###SQL
+CREATE TABLE `dw_kudu_batch` (
+  `batch_id` varchar(250) NOT NULL,
+  `begin_time` datetime NOT NULL,
+  `status` int(2) NOT NULL DEFAULT '0' COMMENT '0 begin, 1 end',
+  `update_time` datetime NOT NULL,
+  PRIMARY KEY (`batch_id`),
+  KEY `begin_time` (`begin_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+CREATE TABLE `dw_kudu_task` (
+  `task_id` varchar(250) NOT NULL COMMENT 'BATCH_ID+table_name',
+  `batch_id` varchar(250) NOT NULL,
+  `app_id` int(11) NOT NULL,
+  `table_name` varchar(250) NOT NULL,
+  `begin_time` datetime NOT NULL,
+  `status` int(2) NOT NULL DEFAULT '0' COMMENT '0 begin, 1 end',
+  `update_time` datetime NOT NULL,
+  PRIMARY KEY (`task_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `app_create_notice_kudu` (
+  `app_id` int(11) NOT NULL,
+  `created` int(1) NOT NULL COMMENT '0:没有创建，1：创建好了',
+  `insert_time` datetime NOT NULL,
+  `update_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`app_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `event_create_notice_kudu`(
+  `app_id` int(11) NOT NULL,
+  `event_id` int(11) unsigned NOT NULL,
+  `created` int(1) NOT NULL COMMENT '0:没有创建，1：创建好了',
+  `insert_time` datetime NOT NULL,
+  `update_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`event_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `kudu_exchange` (
+  `base_name` varchar(250) NOT NULL,
+  `app_id` int(11) NOT NULL,
+  `current_name` varchar(250) NOT NULL,
+  `old_name` varchar(250) NOT NULL,
+  `update_day` int(11) NOT NULL,
+  `create_time` datetime NOT NULL,
+  `update_time` datetime NOT NULL,
+  PRIMARY KEY (`base_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+##安装 
+cd /etlApp
+tar -zxvf etl-dw-kudu.tar.gz
+
+##配置
+###config/config.properties
+kafka.brokers=realtime-1:9092 --kafka信息
+kafka.sourceTopic=pay_zg_total_random
+kafka.group.id=etl-dw
+write.pool=10 --写进程
+impala.db=impala::zhugeio
+kudu.master=realtime-1,realtime-2,realtime-3 --kudu
+batch.dataNum=1000 
+mutation.buffer=1500
+subtime=7 --处理几天前数据
+addtime=1 --处理几天后数据
+sdk_config_flush=300
+event_attr_length_limit=256
+blackAppIds=-1
+white_appid=-1
+baidu.url=http://127.0.0.1/v1/eqid
+baidu_id=2f518e5cdbcc4d1ba5b28486ad42d30d
+baidu_key=db3757dd687b4441bf037743754ec4eb
+requestSocketTimeout=3000
+requestConnectTimeout=3000
+maxRetryNum=3
+batchSize=50
+ip.file.dir=/ipFileDir --IP库文件
+reload.ip.file=false --是否自动刷新
+reload.rate.second=43200 --刷新间隔
+flag.ha=true --hdfs相关信息
+fs.defaultFS=hdfs://zhugeio
+dfs.nameservices=zhugeio
+dfs.ha.namenodes.namespace=realtime-1,realtime-2
+dfs.namenode.rpc-address.namespace.z1=realtime-1:8020
+dfs.namenode.rpc-address.namespace.z2=realtime-2:8020
+
+###config/front_db.properties
+---前端库信息
+front_db.driverClass=com.mysql.jdbc.Driver
+front_db.url=jdbc\:mysql\://172.31.0.91:3306/sdkv?useUnicode=true&characterEncoding=utf8&autoReconnect=true
+front_db.username=web
+front_db.password=zhugeio
+front_db.maxPoolSize=20
+front_db.minPoolSize=1
+front_db.testQuery=select 1 from dual
+
+###config/impala_db.properties
+---impala信息
+impala_db.driverClass=com.cloudera.impala.jdbc41.Driver
+impala_db.url=jdbc:impala://172.31.0.91:21050/zhugeio;AuthMech=0
+impala_db.username=admin
+impala_db.password=admin
+impala_db.testQuery=select now()
+
+###config/redis.properties
+---redis信息
+redis.host=172.31.0.91
+redis.port=8895
+redis.pool.maxTotal=20
+redis.pool.maxIdle=10
+redis.pool.minIdle=1
+redis.pool.maxWaitMillis=100000
+redis.timeout=60000
+

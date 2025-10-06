@@ -1,0 +1,104 @@
+
+sbt clean
+sbt assembly
+--修改配置
+    config.properties --添加ad的配置
+adtf.tables=toufang_convert_event_a,toufang_ad_user_a,toufang_ad_click_a
+adtf.kafka.sourceTopic=toufang_ad_kudu
+adtf.kafka.group.id=toufang_kudu
+    TableMode   --添加投放表的配置
+toufang_convert_event_=Long,Long,Long,Long,Long,Long,Long,String,Long,String,String,String,Long,String,String,String,String,String
+--添加utm内容从ssdb获取
+    EventAllTransfer -类中
+    添加 UidRedisClient 类
+
+--rt2
+
+sudo scp -r etl-dw-kudu-assembly-2.0-SNAPSHOT.jar  root@39.99.155.135:/home/yanghongyue/App/etl_dw_kudu
+再拷贝到realtime-2
+    sudo scp -r etl-dw-kudu-assembly-2.0-SNAPSHOT.jar  root@realtime-2:/etlApp/etl-dw-kudu-toufang
+    sudo scp -r etl-dw-kudu-assembly-2.0-SNAPSHOT.jar  root@realtime-2:/etlApp/etl-dw-kudu
+sudo scp -r  config root@realtime-1:/home/yanghongyue/App/etl_dw_kudu
+sudo scp -r  configsecret root@realtime-1:/home/yanghongyue/App/etl_dw_kudu
+
+--创建主题
+/data/localization/kafka/bin/kafka-topics.sh --zookeeper localhost:2182 --create --topic toufang_ad_kudu --replication-factor 1 --partitions 1
+--查看topic
+/data/localization/kafka/bin/kafka-topics.sh --zookeeper localhost:2182 --describe --topic toufang_ad_kudu
+--生产数据
+/data/localization/kafka/bin/kafka-console-producer.sh --broker-list localhost:9092 --topic toufang_ad_kudu
+--查看topic
+/data/localization/kafka/bin/kafka-topics.sh --zookeeper localhost:2182 --describe --topic toufang_ad_kudu
+--消费测试主题
+/data/localization/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic toufang_ad_kudu
+
+
+--初始化到最晚的偏移量
+zookeeper.connect=localhost:2182
+group.id=toufang_kudu
+
+/data/localization/kafka/bin/kafka-run-class.sh kafka.tools.UpdateOffsetsInZK latest /data/localization/kafka/consumer-adtf-kudu.properties toufang_ad_kudu
+
+
+--kudu 建表 投放转化用户：用于计算转化用户数
+impala-shell  -d zanalytics
+
+CREATE TABLE IF NOT EXISTS zanalytics.toufang_convert_event_a (zg_appid BIGINT,zg_id BIGINT,lid BIGINT,channel_id BIGINT,zg_eid BIGINT,event_time BIGINT,channel_adgroup_id BIGINT,channel_adgroup_name STRING,click_time BIGINT,event_name STRING,channel_event STRING,match_json STRING,frequency BIGINT,utm_campaign STRING,utm_source STRING,utm_medium STRING,utm_term STRING,utm_content STRING,PRIMARY KEY(zg_appid,zg_id,lid,channel_id,zg_eid,event_time)) PARTITION BY HASH(zg_id) PARTITIONS 6 STORED AS KUDU;
+
+CREATE VIEW IF NOT EXISTS zanalytics.toufang_convert_event AS SELECT * FROM toufang_convert_event_a;
+
+CREATE TABLE IF NOT EXISTS zanalytics.toufang_ad_click_a ( zg_appid STRING, click_time STRING, key_ip_data STRING, key_muid_data STRING, zg_id STRING, key_ad_data STRING, other_key STRING, other_value STRING, key_ip_time STRING, key_muid_time STRING, ad_data  STRING, is_delete STRING, key_ad_time STRING, value_ad_time STRING, value_ad_data STRING, key_ad_lid STRING, value_ad_lid STRING, key_type STRING,lid STRING, update_time BIGINT, PRIMARY KEY(zg_appid, click_time,key_ip_data, key_muid_data,zg_id,key_ad_data)) PARTITION BY HASH(zg_appid,key_ip_data,key_ad_data) PARTITIONS 6 STORED AS KUDU;
+
+CREATE VIEW IF NOT EXISTS zanalytics.toufang_ad_click AS SELECT * FROM toufang_ad_click_a;
+
+
+
+impala-shell  -d zanalytics
+
+select lid,other_key,key_ip_data,key_ad_data,is_delete from zanalytics.toufang_ad_click where lid='298' order by click_time desc;
+select ad_data from zanalytics.toufang_ad_click limit 1;
+select value_ad_data from zanalytics.toufang_ad_click limit 1;
+
+--不支持json解析函数
+select get_json_object(ad_data,'$.lid') from zanalytics.toufang_ad_click;
+
+--数据备份
+    5、将用户匹配成功数据存入readshift  adUserMessage
+            insert into toufang_ad_user  values(。。)
+       1.1、存储广告数据到Redshift
+        insert into toufang_ad_click values(。。AdMessage的属性值。。)
+
+
+
+/home/yanghongyue/App/etl_dw_kudu
+
+
+
+
+
+/home/yanghongyue/App/etl_dw_kudu
+
+
+application_1643278252612_15181  最近一次提交的应用
+
+spark-submit --class com.zhugeio.etl.dwkudu.toufang.DwKuduForAdtfApp \
+--files /home/yanghongyue/App/etl_dw_kudu/config/company_user_property_table,/home/yanghongyue/App/etl_dw_kudu/config/redis.properties,/home/yanghongyue/App/etl_dw_kudu/config/impala_db.properties,/home/yanghongyue/App/etl_dw_kudu/config/log4j_dwkudu.properties,/home/yanghongyue/App/etl_dw_kudu/config/TableMode,/home/yanghongyue/App/etl_dw_kudu/config/config.properties,/home/yanghongyue/App/etl_dw_kudu/config/front_db.properties,/home/yanghongyue/App/etl_dw_kudu/configsecret/file_e2.txt,/home/yanghongyue/App/etl_dw_kudu/configsecret/file_r.txt,/home/yanghongyue/App/etl_dw_kudu/configsecret/file_w2.txt,/home/yanghongyue/App/etl_dw_kudu/configsecret/file_w.txt \
+--master yarn \
+--deploy-mode cluster \
+--driver-memory 1g --executor-memory 1g \
+--conf "spark.executor.cores=8" \
+--conf "spark.yarn.maxAppAttempts=0" \
+--conf "spark.task.maxFailures=1"  \
+--conf "spark.dynamicAllocation.enabled=false" \
+--conf "spark.executor.instances=1" \
+--conf "spark.yarn.executor.memoryOverhead=1024" \
+--conf "spark.executor.extraJavaOptions=-Dlog4j.configuration=log4j_dwkudu.properties -XX:+UseG1GC -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCTimeStamps" \
+--conf "spark.streaming.kafka.maxRatePerPartition=1000" \
+/home/yanghongyue/App/etl_dw_kudu/etl-dw-kudu-assembly-2.0-SNAPSHOT.jar 5
+
+
+--模拟数据
+
+
+
+

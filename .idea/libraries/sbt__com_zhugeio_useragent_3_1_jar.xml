@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="sbt: com.zhugeio:useragent:3.1:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/com.zhugeio/useragent/jars/useragent-3.1.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="sbt: mysql:mysql-connector-java:8.0.16:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/m2/repo/mysql/mysql-connector-java/8.0.16/mysql-connector-java-8.0.16.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/mysql/mysql-connector-java/srcs/mysql-connector-java-8.0.16-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS company_user_property_{companyId} (zg_id BIGINT, property_id INT, user_id BIGINT, property_name STRING, property_data_type STRING, property_value STRING, platform SMALLINT, last_update_date BIGINT, PRIMARY KEY (zg_id,property_id)) PARTITION BY HASH(zg_id) PARTITIONS 2 STORED AS KUDU;

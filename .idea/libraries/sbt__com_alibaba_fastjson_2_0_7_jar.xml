@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="sbt: com.alibaba:fastjson:2.0.7:jar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/com.alibaba/fastjson/jars/fastjson-2.0.7.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/sbt/.ivy2/cache/com.alibaba/fastjson/srcs/fastjson-2.0.7-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>
